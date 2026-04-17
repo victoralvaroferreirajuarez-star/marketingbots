@@ -1,26 +1,255 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   MARKETINGBOTS — EDITORIAL MAGAZINE SYSTEM
+   Paleta cream paper + tinta + 3 acentos vivos.
+   3 fuentes: Fraunces (display), Space Mono (labels técnicos), Geist (body).
+   ============================================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces */
+  --paper: #f5f0e6;       /* cream background — warm paper */
+  --paper-soft: #ece4d2;  /* deeper cream for bands */
+  --ink: #0a0a0a;         /* near-black */
+  --ink-soft: #2a2418;    /* brown-black for body */
+  --muted: #7a7060;       /* warm muted */
+  --line: #0a0a0a;        /* rules are solid ink */
+
+  /* Accents — picked to punch against cream */
+  --hot: #ff2d55;         /* hot magenta-red — primary accent */
+  --cobalt: #1a46ff;      /* electric cobalt — secondary */
+  --mustard: #f0c420;     /* mustard — tertiary */
+
+  /* Legacy pass-through */
+  --background: var(--paper);
+  --foreground: var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-paper-soft: var(--paper-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted-warm: var(--muted);
+  --color-hot: var(--hot);
+  --color-cobalt: var(--cobalt);
+  --color-mustard: var(--mustard);
+
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-space-mono);
+  --font-display: var(--font-fraunces);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--hot);
+  color: var(--paper);
+}
+
+/* ============================================================================
+   CURRENCY SWITCHER — unchanged behavior, still CSS-controlled
+   ============================================================================ */
+[data-currency="usd"] .price-pen,
+[data-currency="usd"] .price-eur,
+[data-currency="pen"] .price-usd,
+[data-currency="pen"] .price-eur,
+[data-currency="eur"] .price-usd,
+[data-currency="eur"] .price-pen {
+  display: none !important;
+}
+
+/* ============================================================================
+   TYPOGRAPHY — display & mono utilities
+   ============================================================================ */
+.mb-display {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  font-variation-settings: "SOFT" 30, "opsz" 144;
+}
+
+.mb-display-light {
+  font-family: var(--font-fraunces), ui-serif, Georgia, serif;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  font-variation-settings: "SOFT" 50, "opsz" 144;
+}
+
+.mb-mono {
+  font-family: var(--font-space-mono), ui-monospace, monospace;
+  font-weight: 400;
+}
+
+/* ============================================================================
+   PAPER TEXTURE — subtle fractal noise, pins ambiente to sections/cards
+   ============================================================================ */
+.mb-paper {
+  position: relative;
+  isolation: isolate;
+}
+.mb-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.065;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 260px 260px;
+}
+.mb-paper > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================================
+   OUTLINED DISPLAY NUMERALS — giant "Nº 01" decorative chapter markers
+   ============================================================================ */
+.mb-outline-num {
+  font-family: var(--font-fraunces), serif;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  -webkit-text-stroke: 1.5px var(--ink);
+  color: transparent;
+  line-height: 0.78;
+  font-variation-settings: "SOFT" 100, "opsz" 144;
+}
+
+/* ============================================================================
+   STICKER — rotated CTA chip that feels like a magazine sticker
+   ============================================================================ */
+.mb-sticker {
+  display: inline-block;
+  transform: rotate(-2.5deg);
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mb-sticker:hover {
+  transform: rotate(0deg) scale(1.03);
+}
+
+.mb-sticker-alt {
+  display: inline-block;
+  transform: rotate(1.8deg);
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mb-sticker-alt:hover {
+  transform: rotate(0deg) scale(1.03);
+}
+
+/* ============================================================================
+   MARQUEE — infinite horizontal scroll for trust bar / tickers
+   Duplicate your content twice inside .mb-marquee-track so the loop seams.
+   ============================================================================ */
+.mb-marquee {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 6%,
+    #000 94%,
+    transparent 100%
+  );
+}
+.mb-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  gap: 3.5rem;
+  padding-right: 3.5rem;
+  animation: mb-marquee 38s linear infinite;
+}
+@keyframes mb-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+/* ============================================================================
+   SCRIBBLE UNDERLINE — hand-drawn feel under key words (SVG background)
+   ============================================================================ */
+.mb-scribble {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.1em;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 16' preserveAspectRatio='none'><path d='M3 11 Q 50 3 110 9 T 220 8 T 297 10' stroke='%23ff2d55' stroke-width='3.5' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: bottom left;
+  background-size: 100% 0.45em;
+}
+
+/* ============================================================================
+   MOTION — staggered fade-up, respects prefers-reduced-motion
+   ============================================================================ */
+@keyframes mb-fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.mb-reveal {
+  animation: mb-fade-up 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mb-reveal-1 { animation-delay: 0.05s; }
+.mb-reveal-2 { animation-delay: 0.14s; }
+.mb-reveal-3 { animation-delay: 0.23s; }
+.mb-reveal-4 { animation-delay: 0.32s; }
+.mb-reveal-5 { animation-delay: 0.41s; }
+.mb-reveal-6 { animation-delay: 0.50s; }
+
+.mb-card-hover {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms ease-out,
+    box-shadow 260ms ease-out;
+  will-change: transform;
+}
+.mb-card-hover:hover {
+  transform: translateY(-6px);
+  box-shadow: 10px 10px 0 0 var(--ink);
+}
+
+/* Blinking caret for "live" labels */
+@keyframes mb-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+.mb-blink {
+  animation: mb-blink 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-reveal,
+  .mb-card-hover,
+  .mb-marquee-track,
+  .mb-blink,
+  .mb-sticker,
+  .mb-sticker-alt {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ============================================================================
+   OFFSET SHADOW — flat "printed" shadow offset, punchy magazine look
+   ============================================================================ */
+.mb-shadow-hot {
+  box-shadow: 8px 8px 0 0 var(--hot);
+}
+.mb-shadow-ink {
+  box-shadow: 8px 8px 0 0 var(--ink);
+}
+.mb-shadow-cobalt {
+  box-shadow: 8px 8px 0 0 var(--cobalt);
 }
